@@ -630,3 +630,344 @@
     </nav>
 
     <header class="profile-card">
+      <div class="profile-top">
+        <div class="profile-left">
+          <div class="avatar-wrap">
+            <div class="avatar" id="avatarBox" onclick="triggerPfpUpload()" title="Click to upload PFP">😎</div>
+            <button type="button" class="pfp-upload-btn" id="uploadPfpBtn" onclick="triggerPfpUpload()">📸 Upload PFP</button>
+            <input type="file" id="pfpInput" accept="image/*" style="display:none;" />
+          </div>
+          <div>
+            <div class="handle-row">
+              <input type="text" id="handleInput" class="handle-input" value="@mega_clout" maxlength="20" />
+              <span class="verified" id="verifiedBadge">✔ VERIFIED</span>
+            </div>
+            <div class="rank-badge" id="rankText">Rank: 🌱 Hyper Rookie</div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <div class="save-pill" id="savePill">💾 Saved</div>
+          <div class="speed-pill" id="speedPill">⚡ +15 followers/sec</div>
+          <button type="button" class="reset-btn" id="resetSaveBtn" onclick="resetSave()">🔄 Reset Save</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="followersVal">0</div>
+          <div class="stat-lbl">👥 Followers</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="likesVal">0</div>
+          <div class="stat-lbl">❤️ Total Likes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="dislikesVal">0</div>
+          <div class="stat-lbl">👎 Total Dislikes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="commentsVal">0</div>
+          <div class="stat-lbl">💬 Comments</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="cashVal">$50</div>
+          <div class="stat-lbl">💵 Sponsor Cash</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="cloutVal">3x</div>
+          <div class="stat-lbl">🔥 Clout Power</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HOME VIEW -->
+    <div class="home-view" id="homeView">
+      <div class="main-grid">
+        <section class="panel">
+          <h2>📱 Post Anything <span style="font-size:0.78rem; color:var(--muted);" id="postCount">0 posts</span></h2>
+
+          <div class="event-box" id="dramaBox">
+            <h3>🚨 INTERNET DRAMA ALERT!</h3>
+            <p id="dramaText">Someone exposed that your luxury jet photo was actually a cardboard cutout!</p>
+            <div class="event-actions">
+              <button type="button" class="btn" onclick="resolveDrama('apology')">😭 Fake Apology (-10% Followers, +5K Dislikes)</button>
+              <button type="button" class="btn" onclick="resolveDrama('double')">🔥 Double Down (Massive Clout or Massive Hate)</button>
+            </div>
+          </div>
+
+          <div class="composer">
+            <textarea id="captionInput" placeholder="Write a fake flex caption... or leave blank for auto-clout!"></textarea>
+            <div class="post-types">
+              <button type="button" class="btn" data-post-type="Flexing Fake Cash 💸">💸 Flexing Fake Cash</button>
+              <button type="button" class="btn" data-post-type="3AM Challenge Video 😱">😱 3AM Challenge</button>
+              <button type="button" class="btn" data-post-type="Gaming Speedrun Clip 🎮">🎮 Gaming Speedrun</button>
+              <button type="button" class="btn" data-post-type="Fake Brand Sponsorship 🤝">🤝 Fake Brand Deal</button>
+            </div>
+            <button type="button" class="btn btn-viral" id="viralPostBtn" data-post-type="MEGA VIRAL TREND 🚀">🚀 Drop Mega Viral Post</button>
+          </div>
+
+          <h2 style="margin-top:16px;">🔥 Live Feed <span style="font-size:0.75rem; color:#86efac;">● Live comments rolling in</span></h2>
+          <div class="feed" id="feed"></div>
+        </section>
+
+        <section class="panel">
+          <h2>🛒 Hyper Clout Store</h2>
+          <div class="shop-list" id="shopList"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- FYP VIEW -->
+    <div class="fyp-view" id="fypView">
+      <section class="panel">
+        <div class="fyp-header-bar">
+          <div>
+            <h2 style="margin-bottom:2px;">🌍 For You Page — What Other Creators Say</h2>
+            <p style="font-size:0.8rem; color:var(--muted);">See rival creators, tea channels, and mega stars talking about your account.</p>
+          </div>
+          <button type="button" class="fyp-refresh-btn" onclick="generateFypPosts()">🔄 New FYP Posts</button>
+        </div>
+        <div class="fyp-list" id="fypList"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "influncer_save_v2";
+    let memoryBackup = null;
+    let storageAvailable = false;
+    let currentTab = "home";
+
+    function checkStorage() {
+      try {
+        const testKey = "__influncer_test__";
+        window.localStorage.setItem(testKey, "1");
+        window.localStorage.removeItem(testKey);
+        storageAvailable = true;
+        document.getElementById("storageModeText").textContent = "localStorage: ACTIVE";
+      } catch (e) {
+        storageAvailable = false;
+        document.getElementById("storageModeText").textContent = "localStorage: SESSION FALLBACK";
+      }
+    }
+
+    function setBanner(msg) {
+      document.getElementById("statusText").textContent = msg;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const DEFAULT_SHOP = [
+      { id: "ring", name: "💡 Studio Ring Light", desc: "+5 Clout Power & +25 followers/sec", cost: 40, cloutAdd: 5, botAdd: 25, followerBoost: 0 },
+      { id: "bots1k", name: "🤖 2,500 Instant Bots", desc: "Instant +2,500 followers & +5,000 likes", cost: 75, cloutAdd: 0, botAdd: 0, followerBoost: 2500 },
+      { id: "mic", name: "🎙️ Pro Podcast Mic", desc: "+15 Clout Power & +80 followers/sec", cost: 200, cloutAdd: 15, botAdd: 80, followerBoost: 0 },
+      { id: "ragebait", name: "🤬 Ragebait Comment Bot", desc: "+300 followers/sec & 3x dislikes/comments", cost: 550, cloutAdd: 25, botAdd: 300, followerBoost: 0 },
+      { id: "botfarm", name: "🏭 Mega Server Bot Farm", desc: "+1,500 followers/sec automatically", cost: 1400, cloutAdd: 60, botAdd: 1500, followerBoost: 0 },
+      { id: "jet", name: "✈️ Fake Private Jet Studio", desc: "+250 Clout Power & +8,000 followers/sec", cost: 4000, cloutAdd: 250, botAdd: 8000, followerBoost: 0 }
+    ];
+
+    function createInitialState() {
+      return {
+        handle: "@mega_clout",
+        pfpDataUrl: "",
+        followers: 25,
+        likes: 80,
+        dislikes: 12,
+        comments: 6,
+        cash: 50,
+        clout: 3,
+        posts: 0,
+        autoPerSec: 15,
+        shop: JSON.parse(JSON.stringify(DEFAULT_SHOP)),
+        savedPosts: []
+      };
+    }
+
+    let state = createInitialState();
+
+    const AUTO_CAPTIONS = [
+      "Just bought a 14th mansion before breakfast 💅✨",
+      "Don't talk to me until I've hit 100M followers ☕👑",
+      "Secret collab dropping soon... they aren't ready 🔥",
+      "Woke up in a private jet (totally not my bedroom) ✈️",
+      "Rate my setup 1-10 in the comments!! 👇💯",
+      "Haters say it's fake, fans know it's pure grind 🚀"
+    ];
+
+    const FAN_COMMENTS = [
+      "@xX_Gamer99: bro this is obviously green screen 💀",
+      "@lisa.vlogs: OMG GOALS!! notice me pls!! 🥹",
+      "@hater_bot01: ratio + fake flex + disliked 👎🥀",
+      "@mega_fan22: best creator on Influncer fr 🔥🔥",
+      "@ceo_rich: DM us for a $50,000 sponsor deal 👀",
+      "@troll_king: FIRST!! Who's watching in 2026??",
+      "@drama_alert: making a video on this right now 📸",
+      "@fanclub_01: I liked AND disliked on my alt accounts 😂",
+      "@speedrun_pro: W content keep dropping bangers!!"
+    ];
+
+    const DRAMA_EVENTS = [
+      "Someone zoomed in on your sunglasses and saw your mom's kitchen!",
+      "A drama channel made a 40-minute video called 'The Downfall of You'!",
+      "Your 'limited edition' sneakers were spotted at a discount bin!"
+    ];
+
+    const OTHER_CREATORS = [
+      {
+        pfp: "📸",
+        name: "TeaSpill Daily",
+        handle: "@teaspill_daily",
+        followers: "14.2M",
+        vibe: "news",
+        tag: "📰 BREAKING TEA",
+        makeText: (h, f) => `BREAKING: ${h} just hit${f} followers and literally broke the Influncer algorithm overnight. Are the haters crying rn?? 👀🍿`
+      },
+      {
+        pfp: "👑",
+        name: "MrCloutBeast",
+        handle: "@mrcloutbeast",
+        followers: "98.5M",
+        vibe: "glaze",
+        tag: "🤝 COLLAB OFFER",
+        makeText: (h) => `Yo ${h}, your engagement numbers are actually insane. Let's film a $1,000,000 fake private jet challenge together!! 🔥✈️`
+      },
+      {
+        pfp: "💀",
+        name: "RatioKing",
+        handle: "@ratioking_real",
+        followers: "6.4M",
+        vibe: "beef",
+        tag: "⚔️ RIVAL BEEF",
+        makeText: (h) => `Unpopular opinion: ${h} only gets views because of ragebait and bot farms. Watch me pass them by tonight 💀📉`
+      },
+      {
+        pfp: "🎮",
+        name: "KairoPlays",
+        handle: "@kairo_gg",
+        followers: "22.1M",
+        vibe: "glaze",
+        tag: "🔥 GLAZING",
+        makeText: (h) => `Bro every time I open Influncer, ${h} is at the top of my feed. Actually carrying the whole platform rn 🐐💯`
+      },
+      {
+        pfp: "🕵️",
+        name: "ExposeFiles",
+        handle: "@expose_files",
+        followers: "9.8M",
+        vibe: "beef",
+        tag: "🚨 EXPOSED?!",
+        makeText: (h) => `I analyzed ${h}'s latest post at 0.25x speed... why does the background look like Windows Notepad?! Explain this!! 🔍😭`
+      },
+      {
+        pfp: "💅",
+        name: "VibeQueen",
+        handle: "@vibequeen_xo",
+        followers: "31.0M",
+        vibe: "news",
+        tag: "✨ TRENDING",
+        makeText: (h) => `Everyone copying ${h}'s posting style this week 😭 you can't lie they set the trend!`
+      },
+      {
+        pfp: "🤖",
+        name: "AlgoBot Official",
+        handle: "@influncer_algo",
+        followers: "250M",
+        vibe: "news",
+        tag: "⚡ SYSTEM ALERT",
+        makeText: (h, f) => `Creator Spotlight: ${h} (${f} followers) is currently ranked in the top 0.01% fastest growing accounts worldwide! 🚀`
+      }
+    ];
+
+    let fypFeedItems = [];
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const homeView = document.getElementById("homeView");
+      const fypView = document.getElementById("fypView");
+      const homeBtn = document.getElementById("tabHomeBtn");
+      const fypBtn = document.getElementById("tabFypBtn");
+
+      if (tab === "fyp") {
+        homeView.classList.add("hidden");
+        fypView.classList.add("active");
+        homeBtn.classList.remove("active");
+        fypBtn.classList.add("active");
+        if (fypFeedItems.length === 0) generateFypPosts();
+        else renderFyp();
+      } else {
+        fypView.classList.remove("active");
+        homeView.classList.remove("hidden");
+        fypBtn.classList.remove("active");
+        homeBtn.classList.add("active");
+      }
+    }
+
+    function generateFypPosts() {
+      const shuffled = [...OTHER_CREATORS].sort(() => 0.5 - Math.random()).slice(0, 5);
+      fypFeedItems = shuffled.map((c, idx) => ({
+        id: Date.now() + "_" + idx,
+        pfp: c.pfp,
+        name: c.name,
+        handle: c.handle,
+        followers: c.followers,
+        vibe: c.vibe,
+        tag: c.tag,
+        text: c.makeText(state.handle, formatNum(state.followers)),
+        likes: formatNum(Math.floor(50000 + Math.random() * 900000)),
+        comments: formatNum(Math.floor(2000 + Math.random() * 45000)),
+        acted: ""
+      }));
+      renderFyp();
+      setBanner("Refreshed FYP with fresh posts from other creators! 🌍");
+    }
+
+    function interactFyp(index, action) {
+      const item = fypFeedItems[index];
+      if (!item || item.acted) return;
+
+      if (action === "collab") {
+        const fBonus = Math.max(5000, Math.floor(state.autoPerSec * 12));
+        const cBonus = Math.max(250, Math.floor(state.clout * 35));
+        state.followers += fBonus;
+        state.cash += cBonus;
+        state.likes += fBonus * 2;
+        item.acted = `🤝 Collabed! (+${formatNum(fBonus)} followers, +$${formatNum(cBonus)})`;
+        setBanner(`Collabed with ${item.handle}! Gained +${formatNum(fBonus)} followers!`);
+      } else if (action === "ratio") {
+        const fBonus = Math.max(8000, Math.floor(state.autoPerSec * 18));
+        state.followers += fBonus;
+        state.likes += fBonus * 4;
+        state.comments += 1200;
+        item.acted = `💀 Ratio'd them! (+${formatNum(fBonus)} followers)`;
+        setBanner(`You RATIO'D ${item.handle} on their own post! 💀🔥`);
+      }
+
+      renderFyp();
+      updateUI();
+      saveGame();
+    }
+
+    function renderFyp() {
+      const list = document.getElementById("fypList");
+      list.innerHTML = "";
+      fypFeedItems.forEach((item, idx) => {
+        const tagClass =
+          item.vibe === "glaze" ? "vibe-glaze" :
+          item.vibe === "beef" ? "vibe-beef" : "vibe-news";
+
+        const card = document.createElement("div");
+        card.className = "creator-card";
+        card.innerHTML = `
+          <div class="creator-top">
+            <div class="creator-id">
+              <div class="creator-pfp">${item.pfp}</div>
+              <div>
+                <div class="creator-name">${escapeHtml(item.name)} <span style="background:#38bdf8;color:#082f49;font-size:10px;padding:1px 6px;border-radius:999px;">✔</span></div>
+                <div class="creator-
