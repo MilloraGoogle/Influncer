@@ -46,6 +46,52 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Top Nav Tabs */
+    .top-nav {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .nav-tab {
+      flex: 1;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .nav-tab:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(236, 72, 153, 0.24));
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.22);
+    }
+
+    .fyp-badge {
+      background: var(--pink);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
     }
 
     .profile-card {
@@ -243,6 +289,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .composer textarea {
@@ -346,6 +394,7 @@
       font-size: 0.76rem;
       color: var(--muted);
       margin-bottom: 6px;
+      gap: 8px;
     }
 
     .post-body {
@@ -400,6 +449,130 @@
 
     .reply-btn:hover { background: var(--accent); }
 
+    /* FYP Creator Cards */
+    .fyp-view {
+      display: none;
+    }
+
+    .fyp-view.active {
+      display: block;
+    }
+
+    .home-view.hidden {
+      display: none;
+    }
+
+    .fyp-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .fyp-refresh-btn {
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      border: none;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .fyp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .creator-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .creator-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .creator-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .creator-pfp {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #2e2454;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      border: 2px solid #fff1;
+    }
+
+    .creator-name {
+      font-weight: 800;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .creator-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .vibe-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .vibe-glaze { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .vibe-beef { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .vibe-news { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+
+    .creator-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fyp-act-btn {
+      background: #281f47;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fyp-act-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #35295e;
+    }
+
+    .fyp-act-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
     .shop-list {
       display: flex;
       flex-direction: column;
@@ -442,588 +615,18 @@
 <body>
   <div class="app">
     <div class="status-banner" id="statusBanner">
-      <span id="statusText">Ready! Upload a PFP or drop a post.</span>
+      <span id="statusText">Ready! Upload a PFP, drop a post, or check your FYP.</span>
       <span id="storageModeText" style="color:#c4b5fd; font-weight:700;"></span>
     </div>
 
+    <!-- Top Navigation Tabs -->
+    <nav class="top-nav">
+      <button type="button" class="nav-tab active" id="tabHomeBtn" onclick="switchTab('home')">
+        🏠 My Profile &amp; Studio
+      </button>
+      <button type="button" class="nav-tab" id="tabFypBtn" onclick="switchTab('fyp')">
+        🌍 FYP <span class="fyp-badge" id="fypBadge">LIVE</span>
+      </button>
+    </nav>
+
     <header class="profile-card">
-      <div class="profile-top">
-        <div class="profile-left">
-          <div class="avatar-wrap">
-            <div class="avatar" id="avatarBox" onclick="triggerPfpUpload()" title="Click to upload PFP">😎</div>
-            <button type="button" class="pfp-upload-btn" id="uploadPfpBtn" onclick="triggerPfpUpload()">📸 Upload PFP</button>
-            <input type="file" id="pfpInput" accept="image/*" style="display:none;" />
-          </div>
-          <div>
-            <div class="handle-row">
-              <input type="text" id="handleInput" class="handle-input" value="@mega_clout" maxlength="20" />
-              <span class="verified" id="verifiedBadge">✔ VERIFIED</span>
-            </div>
-            <div class="rank-badge" id="rankText">Rank: 🌱 Hyper Rookie</div>
-          </div>
-        </div>
-
-        <div class="top-actions">
-          <div class="save-pill" id="savePill">💾 Saved</div>
-          <div class="speed-pill" id="speedPill">⚡ +15 followers/sec</div>
-          <button type="button" class="reset-btn" id="resetSaveBtn" onclick="resetSave()">🔄 Reset Save</button>
-        </div>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-val" id="followersVal">0</div>
-          <div class="stat-lbl">👥 Followers</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="likesVal">0</div>
-          <div class="stat-lbl">❤️ Total Likes</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="dislikesVal">0</div>
-          <div class="stat-lbl">👎 Total Dislikes</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="commentsVal">0</div>
-          <div class="stat-lbl">💬 Comments</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="cashVal">$50</div>
-          <div class="stat-lbl">💵 Sponsor Cash</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="cloutVal">3x</div>
-          <div class="stat-lbl">🔥 Clout Power</div>
-        </div>
-      </div>
-    </header>
-
-    <div class="main-grid">
-      <section class="panel">
-        <h2>📱 Post Anything <span style="font-size:0.78rem; color:var(--muted);" id="postCount">0 posts</span></h2>
-
-        <div class="event-box" id="dramaBox">
-          <h3>🚨 INTERNET DRAMA ALERT!</h3>
-          <p id="dramaText">Someone exposed that your luxury jet photo was actually a cardboard cutout!</p>
-          <div class="event-actions">
-            <button type="button" class="btn" onclick="resolveDrama('apology')">😭 Fake Apology (-10% Followers, +5K Dislikes)</button>
-            <button type="button" class="btn" onclick="resolveDrama('double')">🔥 Double Down (Massive Clout or Massive Hate)</button>
-          </div>
-        </div>
-
-        <div class="composer">
-          <textarea id="captionInput" placeholder="Write a fake flex caption... or leave blank for auto-clout!"></textarea>
-          <div class="post-types">
-            <button type="button" class="btn" data-post-type="Flexing Fake Cash 💸">💸 Flexing Fake Cash</button>
-            <button type="button" class="btn" data-post-type="3AM Challenge Video 😱">😱 3AM Challenge</button>
-            <button type="button" class="btn" data-post-type="Gaming Speedrun Clip 🎮">🎮 Gaming Speedrun</button>
-            <button type="button" class="btn" data-post-type="Fake Brand Sponsorship 🤝">🤝 Fake Brand Deal</button>
-          </div>
-          <button type="button" class="btn btn-viral" id="viralPostBtn" data-post-type="MEGA VIRAL TREND 🚀">🚀 Drop Mega Viral Post</button>
-        </div>
-
-        <h2 style="margin-top:16px;">🔥 Live Feed <span style="font-size:0.75rem; color:#86efac;">● Live comments rolling in</span></h2>
-        <div class="feed" id="feed"></div>
-      </section>
-
-      <section class="panel">
-        <h2>🛒 Hyper Clout Store</h2>
-        <div class="shop-list" id="shopList"></div>
-      </section>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = "influncer_save_v2";
-    let memoryBackup = null;
-    let storageAvailable = false;
-
-    function checkStorage() {
-      try {
-        const testKey = "__influncer_test__";
-        window.localStorage.setItem(testKey, "1");
-        window.localStorage.removeItem(testKey);
-        storageAvailable = true;
-        document.getElementById("storageModeText").textContent = "localStorage: ACTIVE";
-      } catch (e) {
-        storageAvailable = false;
-        document.getElementById("storageModeText").textContent = "localStorage: SESSION FALLBACK";
-      }
-    }
-
-    function setBanner(msg) {
-      document.getElementById("statusText").textContent = msg;
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    const DEFAULT_SHOP = [
-      { id: "ring", name: "💡 Studio Ring Light", desc: "+5 Clout Power & +25 followers/sec", cost: 40, cloutAdd: 5, botAdd: 25, followerBoost: 0 },
-      { id: "bots1k", name: "🤖 2,500 Instant Bots", desc: "Instant +2,500 followers & +5,000 likes", cost: 75, cloutAdd: 0, botAdd: 0, followerBoost: 2500 },
-      { id: "mic", name: "🎙️ Pro Podcast Mic", desc: "+15 Clout Power & +80 followers/sec", cost: 200, cloutAdd: 15, botAdd: 80, followerBoost: 0 },
-      { id: "ragebait", name: "🤬 Ragebait Comment Bot", desc: "+300 followers/sec & 3x dislikes/comments", cost: 550, cloutAdd: 25, botAdd: 300, followerBoost: 0 },
-      { id: "botfarm", name: "🏭 Mega Server Bot Farm", desc: "+1,500 followers/sec automatically", cost: 1400, cloutAdd: 60, botAdd: 1500, followerBoost: 0 },
-      { id: "jet", name: "✈️ Fake Private Jet Studio", desc: "+250 Clout Power & +8,000 followers/sec", cost: 4000, cloutAdd: 250, botAdd: 8000, followerBoost: 0 }
-    ];
-
-    function createInitialState() {
-      return {
-        handle: "@mega_clout",
-        pfpDataUrl: "",
-        followers: 25,
-        likes: 80,
-        dislikes: 12,
-        comments: 6,
-        cash: 50,
-        clout: 3,
-        posts: 0,
-        autoPerSec: 15,
-        shop: JSON.parse(JSON.stringify(DEFAULT_SHOP)),
-        savedPosts: []
-      };
-    }
-
-    let state = createInitialState();
-
-    const AUTO_CAPTIONS = [
-      "Just bought a 14th mansion before breakfast 💅✨",
-      "Don't talk to me until I've hit 100M followers ☕👑",
-      "Secret collab dropping soon... they aren't ready 🔥",
-      "Woke up in a private jet (totally not my bedroom) ✈️",
-      "Rate my setup 1-10 in the comments!! 👇💯",
-      "Haters say it's fake, fans know it's pure grind 🚀"
-    ];
-
-    const FAN_COMMENTS = [
-      "@xX_Gamer99: bro this is obviously green screen 💀",
-      "@lisa.vlogs: OMG GOALS!! notice me pls!! 🥹",
-      "@hater_bot01: ratio + fake flex + disliked 👎🥀",
-      "@mega_fan22: best creator on Influncer fr 🔥🔥",
-      "@ceo_rich: DM us for a $50,000 sponsor deal 👀",
-      "@troll_king: FIRST!! Who's watching in 2026??",
-      "@drama_alert: making a video on this right now 📸",
-      "@fanclub_01: I liked AND disliked on my alt accounts 😂",
-      "@speedrun_pro: W content keep dropping bangers!!"
-    ];
-
-    const DRAMA_EVENTS = [
-      "Someone zoomed in on your sunglasses and saw your mom's kitchen!",
-      "A drama channel made a 40-minute video called 'The Downfall of You'!",
-      "Your 'limited edition' sneakers were spotted at a discount bin!"
-    ];
-
-    function formatNum(n) {
-      const safe = Number.isFinite(n) ? n : 0;
-      if (safe >= 1_000_000_000) return (safe / 1_000_000_000).toFixed(2) + "B";
-      if (safe >= 1_000_000) return (safe / 1_000_000).toFixed(2) + "M";
-      if (safe >= 1_000) return (safe / 1_000).toFixed(1) + "K";
-      return Math.floor(safe).toString();
-    }
-
-    function getRank(f) {
-      if (f >= 100_000_000) return "🌌 Universe Celebrity";
-      if (f >= 10_000_000) return "👑 Global Mega Icon";
-      if (f >= 1_000_000) return "💎 Diamond Celebrity";
-      if (f >= 100_000) return "🔥 Verified Trendsetter";
-      if (f >= 10_000) return "⚡ Rising Creator";
-      return "🌱 Hyper Rookie";
-    }
-
-    function writeStorage(serialized) {
-      memoryBackup = serialized;
-      if (!storageAvailable) return "memory";
-      try {
-        window.localStorage.setItem(STORAGE_KEY, serialized);
-        return "localStorage";
-      } catch (e) {
-        return "memory";
-      }
-    }
-
-    function saveGame() {
-      const pill = document.getElementById("savePill");
-      try {
-        const serialized = JSON.stringify(state);
-        const mode = writeStorage(serialized);
-        pill.textContent = mode === "localStorage" ? "💾 Saved" : "🧠 Saved (Session)";
-      } catch (err) {
-        // If PFP image caused quota issues, drop PFP and save stats
-        const copyWithoutPfp = { ...state, pfpDataUrl: "" };
-        writeStorage(JSON.stringify(copyWithoutPfp));
-        pill.textContent = "⚠️ Stats Saved";
-        setBanner("Image was too big for storage quota—try a smaller image!");
-      }
-    }
-
-    function loadGame() {
-      let raw = null;
-      if (storageAvailable) {
-        try {
-          raw = window.localStorage.getItem(STORAGE_KEY);
-        } catch (e) {
-          raw = null;
-        }
-      }
-      if (!raw && memoryBackup) {
-        raw = memoryBackup;
-      }
-      if (!raw) return false;
-
-      try {
-        const parsed = JSON.parse(raw);
-        const base = createInitialState();
-        state = {
-          ...base,
-          ...parsed,
-          handle: typeof parsed.handle === "string" && parsed.handle.trim() ? parsed.handle : base.handle,
-          pfpDataUrl: typeof parsed.pfpDataUrl === "string" ? parsed.pfpDataUrl : "",
-          followers: Number(parsed.followers) || 0,
-          likes: Number(parsed.likes) || 0,
-          dislikes: Number(parsed.dislikes) || 0,
-          comments: Number(parsed.comments) || 0,
-          cash: Number(parsed.cash) || 0,
-          clout: Number(parsed.clout) || 3,
-          posts: Number(parsed.posts) || 0,
-          autoPerSec: Number(parsed.autoPerSec) || 15,
-          shop: Array.isArray(parsed.shop) && parsed.shop.length ? parsed.shop : base.shop,
-          savedPosts: Array.isArray(parsed.savedPosts) ? parsed.savedPosts : []
-        };
-        return true;
-      } catch (err) {
-        return false;
-      }
-    }
-
-    function triggerPfpUpload() {
-      const input = document.getElementById("pfpInput");
-      input.value = "";
-      input.click();
-    }
-
-    function compressImageDataUrl(dataUrl, callback) {
-      const img = new Image();
-      img.onload = () => {
-        const maxSize = 220;
-        let w = img.width;
-        let h = img.height;
-        if (w > h && w > maxSize) {
-          h = Math.round((h * maxSize) / w);
-          w = maxSize;
-        } else if (h >= w && h > maxSize) {
-          w = Math.round((w * maxSize) / h);
-          h = maxSize;
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = w || 128;
-        canvas.height = h || 128;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        callback(canvas.toDataURL("image/jpeg", 0.82));
-      };
-      img.onerror = () => callback(dataUrl);
-      img.src = dataUrl;
-    }
-
-    document.getElementById("pfpInput").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) {
-        setBanner("No file selected.");
-        return;
-      }
-      setBanner("Uploading " + file.name + "...");
-      const reader = new FileReader();
-      reader.onload = () => {
-        compressImageDataUrl(reader.result, (compressedUrl) => {
-          state.pfpDataUrl = compressedUrl;
-          renderAvatar();
-          saveGame();
-          setBanner("PFP uploaded & saved: " + file.name + " 📸");
-        });
-      };
-      reader.onerror = () => {
-        setBanner("Could not read that image file—try another PNG/JPG.");
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function renderAvatar() {
-      const box = document.getElementById("avatarBox");
-      if (state.pfpDataUrl) {
-        box.innerHTML = `<img src="${state.pfpDataUrl}" alt="Profile Picture" />`;
-      } else {
-        box.textContent = "😎";
-      }
-    }
-
-    const handleInputEl = document.getElementById("handleInput");
-    handleInputEl.addEventListener("input", () => {
-      state.handle = handleInputEl.value || "@mega_clout";
-      updatePostHandles();
-      saveGame();
-    });
-
-    function updatePostHandles() {
-      document.querySelectorAll(".post-handle").forEach(el => {
-        el.textContent = state.handle;
-      });
-    }
-
-    function updateUI() {
-      if (document.activeElement !== handleInputEl) {
-        handleInputEl.value = state.handle;
-      }
-      renderAvatar();
-      document.getElementById("followersVal").textContent = formatNum(state.followers);
-      document.getElementById("likesVal").textContent = formatNum(state.likes);
-      document.getElementById("dislikesVal").textContent = formatNum(state.dislikes);
-      document.getElementById("commentsVal").textContent = formatNum(state.comments);
-      document.getElementById("cashVal").textContent = "$" + formatNum(state.cash);
-      document.getElementById("cloutVal").textContent = formatNum(state.clout) + "x";
-      document.getElementById("postCount").textContent = state.posts + " posts";
-      document.getElementById("rankText").textContent = "Rank: " + getRank(state.followers);
-      document.getElementById("speedPill").textContent = `⚡ +${formatNum(state.autoPerSec)} followers/sec`;
-
-      const badge = document.getElementById("verifiedBadge");
-      if (state.followers >= 10_000) badge.classList.add("show");
-      else badge.classList.remove("show");
-
-      renderShop();
-    }
-
-    function pickComments(count) {
-      const shuffled = [...FAN_COMMENTS].sort(() => 0.5 - Math.random());
-      return shuffled.slice(0, count);
-    }
-
-    function renderFeed() {
-      const feed = document.getElementById("feed");
-      feed.innerHTML = "";
-      state.savedPosts.forEach((postObj) => {
-        const card = document.createElement("div");
-        card.className = "post-card";
-        card.innerHTML = `
-          <div class="post-meta">
-            <span><strong class="post-handle">${escapeHtml(state.handle)}</strong> • ${escapeHtml(postObj.type)}</span>
-            <span>${postObj.viral ? "🔥 ULTRA VIRAL!" : "⚡ Trending"}</span>
-          </div>
-          <div class="post-body">${escapeHtml(postObj.text)}</div>
-          <div class="post-metrics">
-            <span class="m-fol">👥 +${formatNum(postObj.followers)}</span>
-            <span class="m-lik">❤️ ${formatNum(postObj.likes)}</span>
-            <span class="m-dis">👎 ${formatNum(postObj.dislikes)}</span>
-            <span class="m-com">💬 ${formatNum(postObj.comments)}</span>
-            <span>💵 +$${formatNum(postObj.cashGain)}</span>
-          </div>
-          <div class="comments-section">
-            ${(postObj.commentList || []).map(c => `
-              <div class="comment-row">
-                <span>${escapeHtml(c)}</span>
-                <button type="button" class="reply-btn" onclick="replyComment(this)">❤️ Boost (+$25)</button>
-              </div>
-            `).join("")}
-          </div>
-        `;
-        postObj.el = card;
-        feed.appendChild(card);
-      });
-    }
-
-    function makePost(type) {
-      const input = document.getElementById("captionInput");
-      const rawText = input ? input.value.trim() : "";
-      const text = rawText || AUTO_CAPTIONS[Math.floor(Math.random() * AUTO_CAPTIONS.length)];
-      if (input) input.value = "";
-
-      const viralRoll = Math.random() < 0.35 ? 4 : 1.5;
-      const gainedFollowers = Math.floor((60 + Math.random() * 120) * state.clout * viralRoll);
-      const gainedLikes = Math.floor(gainedFollowers * (3.5 + Math.random() * 2));
-      const gainedDislikes = Math.floor(gainedFollowers * (0.6 + Math.random() * 1.1));
-      const gainedComments = Math.floor(8 + state.clout * 2 + Math.random() * 15);
-      const gainedCash = Math.floor(15 + gainedFollowers * 0.08);
-
-      state.followers += gainedFollowers;
-      state.likes += gainedLikes;
-      state.dislikes += gainedDislikes;
-      state.comments += gainedComments;
-      state.cash += gainedCash;
-      state.autoPerSec += Math.max(5, Math.floor(state.clout * 2));
-      state.posts += 1;
-
-      const postObj = {
-        type,
-        text,
-        viral: viralRoll > 2,
-        followers: gainedFollowers,
-        likes: gainedLikes,
-        dislikes: gainedDislikes,
-        comments: gainedComments,
-        cashGain: gainedCash,
-        commentList: pickComments(3),
-        el: null
-      };
-
-      state.savedPosts.unshift(postObj);
-      if (state.savedPosts.length > 8) state.savedPosts.pop();
-
-      renderFeed();
-
-      if (state.posts > 2 && Math.random() < 0.25) {
-        const dramaBox = document.getElementById("dramaBox");
-        document.getElementById("dramaText").textContent =
-          DRAMA_EVENTS[Math.floor(Math.random() * DRAMA_EVENTS.length)];
-        dramaBox.classList.add("active");
-      }
-
-      updateUI();
-      saveGame();
-      setBanner(`Posted "${text}" (+${formatNum(gainedFollowers)} followers)!`);
-    }
-
-    document.querySelectorAll("[data-post-type]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        makePost(btn.getAttribute("data-post-type") || "Fake Post 🚀");
-      });
-    });
-
-    function replyComment(btn) {
-      state.cash += 25;
-      state.followers += 40 * state.clout;
-      state.likes += 120 * state.clout;
-      state.comments += 5;
-      btn.textContent = "✔ Boosted!";
-      btn.disabled = true;
-      updateUI();
-      saveGame();
-    }
-
-    function resolveDrama(choice) {
-      const dramaBox = document.getElementById("dramaBox");
-      if (choice === "apology") {
-        state.followers = Math.floor(state.followers * 0.9);
-        state.dislikes += 5000;
-        state.comments += 800;
-      } else {
-        if (Math.random() < 0.6) {
-          state.followers = Math.floor(state.followers * 1.6);
-          state.likes += 25000;
-          state.cash += 500;
-        } else {
-          state.followers = Math.floor(state.followers * 0.8);
-          state.dislikes += 18000;
-          state.comments += 2500;
-        }
-      }
-      dramaBox.classList.remove("active");
-      updateUI();
-      saveGame();
-    }
-
-    function buyItem(index) {
-      const item = state.shop[index];
-      if (!item || state.cash < item.cost) return;
-      state.cash -= item.cost;
-      state.clout += item.cloutAdd;
-      state.autoPerSec += item.botAdd;
-      state.followers += item.followerBoost;
-      state.likes += item.followerBoost * 2;
-      item.cost = Math.floor(item.cost * 1.4);
-      updateUI();
-      saveGame();
-    }
-
-    function renderShop() {
-      const shopEl = document.getElementById("shopList");
-      shopEl.innerHTML = "";
-      state.shop.forEach((item, idx) => {
-        const div = document.createElement("div");
-        div.className = "shop-item";
-        div.innerHTML = `
-          <div class="shop-info">
-            <h4>${escapeHtml(item.name)}</h4>
-            <p>${escapeHtml(item.desc)}</p>
-          </div>
-          <button type="button" class="buy-btn" ${state.cash < item.cost ? "disabled" : ""} onclick="buyItem(${idx})">
-            $${formatNum(item.cost)}
-          </button>
-        `;
-        shopEl.appendChild(div);
-      });
-    }
-
-    function resetSave() {
-      memoryBackup = null;
-      if (storageAvailable) {
-        try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      }
-      state = createInitialState();
-      renderFeed();
-      updateUI();
-      makePost("Fresh Start Viral Intro 🚀");
-      setBanner("Save reset to fresh start!");
-    }
-
-    setInterval(() => {
-      const fGain = state.autoPerSec;
-      const lGain = Math.floor(fGain * 2.8);
-      const dGain = Math.floor(fGain * 0.7);
-      const cGain = Math.max(2, Math.floor(fGain * 0.25));
-      const cashGain = Math.max(3, Math.floor(fGain * 0.2));
-
-      state.followers += fGain;
-      state.likes += lGain;
-      state.dislikes += dGain;
-      state.comments += cGain;
-      state.cash += cashGain;
-
-      if (state.savedPosts.length > 0) {
-        const top = state.savedPosts[0];
-        top.followers += fGain;
-        top.likes += lGain;
-        top.dislikes += dGain;
-        top.comments += cGain;
-
-        if (top.el) {
-          top.el.querySelector(".m-fol").textContent = "👥 +" + formatNum(top.followers);
-          top.el.querySelector(".m-lik").textContent = "❤️ " + formatNum(top.likes);
-          top.el.querySelector(".m-dis").textContent = "👎 " + formatNum(top.dislikes);
-          top.el.querySelector(".m-com").textContent = "💬 " + formatNum(top.comments);
-
-          const cSec = top.el.querySelector(".comments-section");
-          if (cSec && Math.random() < 0.65) {
-            const newText = FAN_COMMENTS[Math.floor(Math.random() * FAN_COMMENTS.length)];
-            top.commentList = top.commentList || [];
-            top.commentList.unshift(newText);
-            if (top.commentList.length > 5) top.commentList.pop();
-
-            const row = document.createElement("div");
-            row.className = "comment-row";
-            row.innerHTML = `<span>${escapeHtml(newText)}</span><button type="button" class="reply-btn" onclick="replyComment(this)">❤️ Boost (+$25)</button>`;
-            cSec.prepend(row);
-            if (cSec.children.length > 5) cSec.lastElementChild.remove();
-          }
-        }
-      }
-
-      updateUI();
-      saveGame();
-    }, 1000);
-
-    checkStorage();
-    const hadSave = loadGame();
-    if (!hadSave) {
-      updateUI();
-      makePost("First Viral Intro Post 🚀");
-    } else {
-      renderFeed();
-      updateUI();
-      saveGame();
-    }
-  </script>
-</body>
-</html>
