@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Influncer — Fake Fame Simulator</title>
+  <style>
+    :root {
+      --bg: #0b0914;
+      --panel: #151126;
+      --card: #1d1736;
+      --accent: #a855f7;
+      --pink: #ec4899;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #2e2552;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1f143d 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 14px 40px;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Profile Header */
+    .profile-card {
+      background: linear-gradient(135deg, #241747, #151126);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 800;
+      border: 3px solid #fff2;
+    }
+
+    .handle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .handle-input {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+      width: 190px;
+    }
+
+    .verified {
+      background: #38bdf8;
+      color: #082f49;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .verified.show { display: inline-block; }
+
+    .rank-badge {
+      color: #d8b4fe;
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(92px, 1fr));
+      gap: 10px;
+      flex: 1 1 300px;
+    }
+
+    .stat-box {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .stat-lbl {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Main Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .panel h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Composer */
+    .composer textarea {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      resize: none;
+      height: 68px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .composer textarea:focus { border-color: var(--accent); }
+
+    .post-types {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: 0.12s;
+      text-align: left;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-viral {
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      border: none;
+      text-align: center;
+      font-size: 0.92rem;
+      width: 100%;
+      padding: 11px;
+    }
+
+    /* Scandal Event Box */
+    .event-box {
+      display: none;
+      background: #2a1222;
+      border: 1px solid var(--red);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .event-box.active { display: block; }
+
+    .event-box h3 {
+      color: #fda4af;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .event-box p {
+      font-size: 0.85rem;
+      color: #fecdd3;
+      margin-bottom: 10px;
+    }
+
+    .event-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Feed */
+    .feed {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .post-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .post-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .post-body {
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .post-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: #c4b5fd;
+    }
+
+    .comment-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reply-btn {
+      background: #2e2454;
+      border: none;
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+
+    /* Shop */
+    .shop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .shop-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shop-info h4 { font-size: 0.9rem; margin-bottom: 2px; }
+    .shop-info p { font-size: 0.77rem; color: var(--muted); }
+
+    .buy-btn {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .buy-btn:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="profile-card">
+      <div class="profile-left">
+        <div class="avatar" id="avatarEmoji">😎</div>
+        <div>
+          <div class="handle-row">
+            <input type="text" id="handleInput" class="handle-input" value="@fake_star" maxlength="20" />
+            <span class="verified" id="verifiedBadge">✔ VERIFIED</span>
+          </div>
+          <div class="rank-badge" id="rankText">Rank: Unknown Poster</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="followersVal">0</div>
+          <div class="stat-lbl">Followers</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="cashVal">$25</div>
+          <div class="stat-lbl">Sponsor Cash</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="cloutVal">1x</div>
+          <div class="stat-lbl">Clout Power</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left: Create Posts & Feed -->
+      <section class="panel">
+        <h2>📱 Create Fake Post <span style="font-size:0.78rem; color:var(--muted);" id="postCount">0 posts</span></h2>
+
+        <div class="event-box" id="dramaBox">
+          <h3>🚨 INTERNET DRAMA ALERT!</h3>
+          <p id="dramaText">Someone exposed that your luxury jet photo was actually a cardboard cutout!</p>
+          <div class="event-actions">
+            <button class="btn" onclick="resolveDrama('apology')">😭 Post Fake Apology (-15% Followers)</button>
+            <button class="btn" onclick="resolveDrama('double')">🔥 Double Down (50/50 Viral or Cancelled)</button>
+          </div>
+        </div>
+
+        <div class="composer">
+          <textarea id="captionInput" placeholder="Write a fake flex caption... or leave blank for auto-clout!"></textarea>
+          <div class="post-types">
+            <button class="btn" onclick="makePost('Flexing Fake Cash 💸')">💸 Flexing Fake Cash</button>
+            <button class="btn" onclick="makePost('3AM Challenge Video 😱')">😱 3AM Challenge</button>
+            <button class="btn" onclick="makePost('Gaming Speedrun Clip 🎮')">🎮 Gaming Speedrun</button>
+            <button class="btn" onclick="makePost('Fake Brand Sponsorship 🤝')">🤝 Fake Brand Deal</button>
+          </div>
+          <button class="btn btn-viral" onclick="makePost('Random Viral Trend 🚀')">🚀 Post Viral Trend Now</button>
+        </div>
+
+        <h2 style="margin-top:16px;">🔥 Live Feed</h2>
+        <div class="feed" id="feed"></div>
+      </section>
+
+      <!-- Right: Upgrades & Bot Store -->
+      <section class="panel">
+        <h2>🛒 Clout &amp; Gear Store</h2>
+        <div class="shop-list" id="shopList"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      followers: 0,
+      cash: 25,
+      clout: 1,
+      posts: 0,
+      autoPerSec: 0
+    };
+
+    const AUTO_CAPTIONS = [
+      "Just bought a 14th mansion before breakfast 💅✨",
+      "Don't talk to me until I've hit 10M followers ☕👑",
+      "Secret collab dropping soon... they aren't ready 🔥",
+      "Woke up in a private jet (totally not my bedroom) ✈️",
+      "Rate my setup 1-10 in the comments!! 👇💯"
+    ];
+
+    const FAN_COMMENTS = [
+      "@xX_Gamer99: bro this is obviously green screen 💀",
+      "@lisa.vlogs: OMG GOALS!! notice me pls!! 🥹",
+      "@hater_bot01: ratio + fake flex 🥀",
+      "@mega_fan22: best creator on Influncer fr 🔥",
+      "@ceo_rich: DM us for a sponsor deal 👀"
+    ];
+
+    const DRAMA_EVENTS = [
+      "Someone zoomed in on your sunglasses and saw your mom's kitchen!",
+      "A drama channel made a 40-minute video called 'The Downfall of You'!",
+      "Your 'limited edition' sneakers were spotted at a discount bin!"
+    ];
+
+    const SHOP_ITEMS = [
+      { id: "ring", name: "💡 Ring Light", desc: "+1 Clout Power per post", cost: 25, cloutAdd: 1, botAdd: 0, followerBoost: 0 },
+      { id: "bots100", name: "🤖 500 Bot Followers", desc: "Instant +500 fake followers", cost: 40, cloutAdd: 0, botAdd: 0, followerBoost: 500 },
+      { id: "mic", name: "🎙️ Pro Podcast Mic", desc: "+4 Clout Power per post", cost: 120, cloutAdd: 4, botAdd: 0, followerBoost: 0 },
+      { id: "editor", name: "✂️ Clickbait Thumbnail Editor", desc: "+15 Clout Power per post", cost: 400, cloutAdd: 15, botAdd: 0, followerBoost: 0 },
+      { id: "botfarm", name: "🏭 24/7 Bot Farm", desc: "Automatically +25 followers/sec", cost: 900, cloutAdd: 0, botAdd: 25, followerBoost: 0 },
+      { id: "jet", name: "✈️ Fake Private Jet Studio", desc: "+80 Clout Power & +100/sec", cost: 2500, cloutAdd: 80, botAdd: 100, followerBoost: 0 }
+    ];
+
+    function formatNum(n) {
+      if (n >= 1_000_000) return (n / 1_000_000).toFixed(2) + "M";
+      if (n >= 1_000) return (n / 1_000).toFixed(1) + "K";
+      return Math.floor(n).toString();
+    }
+
+    function getRank(f) {
+      if (f >= 10_000_000) return "👑 Global Mega Icon";
+      if (f >= 1_000_000) return "💎 Diamond Celebrity";
+      if (f >= 100_000) return "🔥 Verified Trendsetter";
+      if (f >= 10_000) return "⚡ Rising Creator";
+      if (f >= 1_000) return "📱 Micro-Influncer";
+      return "🌱 Unknown Poster";
+    }
+
+    function updateUI() {
+      document.getElementById("followersVal").textContent = formatNum(state.followers);
+      document.getElementById("cashVal").textContent = "$" + formatNum(state.cash);
+      document.getElementById("cloutVal").textContent = state.clout + "x";
+      document.getElementById("postCount").textContent = state.posts + " posts";
+      document.getElementById("rankText").textContent = "Rank: " + getRank(state.followers);
+
+      const badge = document.getElementById("verifiedBadge");
+      if (state.followers >= 10_000) badge.classList.add("show");
+
+      renderShop();
+    }
+
+    function makePost(type) {
+      const input = document.getElementById("captionInput");
+      const text = input.value.trim() || AUTO_CAPTIONS[Math.floor(Math.random() * AUTO_CAPTIONS.length)];
+      input.value = "";
+
+      const viralRoll = Math.random() < 0.2 ? 3 : 1;
+      const gainedFollowers = Math.floor((12 + Math.random() * 25) * state.clout * viralRoll);
+      const gainedCash = Math.floor((2 + gainedFollowers * 0.04));
+
+      state.followers += gainedFollowers;
+      state.cash += gainedCash;
+      state.posts += 1;
+
+      const feed = document.getElementById("feed");
+      const comment = FAN_COMMENTS[Math.floor(Math.random() * FAN_COMMENTS.length)];
+      const handle = document.getElementById("handleInput").value || "@fake_star";
+
+      const card = document.createElement("div");
+      card.className = "post-card";
+      card.innerHTML = `
+        <div class="post-meta">
+          <span><strong>${handle}</strong> • ${type}</span>
+          <span>${viralRoll > 1 ? "🔥 VIRAL!" : "Just now"}</span>
+        </div>
+        <div class="post-body">${text}</div>
+        <div class="post-metrics">
+          <span>👥 +${formatNum(gainedFollowers)} followers</span>
+          <span>❤️ ${formatNum(gainedFollowers * 4)} likes</span>
+          <span>💵 +$${gainedCash}</span>
+        </div>
+        <div class="comment-box">
+          <span>💬 ${comment}</span>
+          <button class="reply-btn" onclick="replyComment(this)">❤️ Heart (+$5)</button>
+        </div>
+      `;
+      feed.prepend(card);
+
+      // 22% chance of internet drama after 3 posts
+      if (state.posts > 3 && Math.random() < 0.22) {
+        const dramaBox = document.getElementById("dramaBox");
+        document.getElementById("dramaText").textContent =
+          DRAMA_EVENTS[Math.floor(Math.random() * DRAMA_EVENTS.length)];
+        dramaBox.classList.add("active");
+      }
+
+      updateUI();
+    }
+
+    function replyComment(btn) {
+      state.cash += 5;
+      state.followers += 10 * state.clout;
+      btn.textContent = "✔ Liked!";
+      btn.disabled = true;
+      updateUI();
+    }
+
+    function resolveDrama(choice) {
+      const dramaBox = document.getElementById("dramaBox");
+      if (choice === "apology") {
+        state.followers = Math.floor(state.followers * 0.85);
+      } else {
+        if (Math.random() < 0.5) {
+          state.followers = Math.floor(state.followers * 1.4);
+          state.cash += 150;
+        } else {
+          state.followers = Math.floor(state.followers * 0.65);
+        }
+      }
+      dramaBox.classList.remove("active");
+      updateUI();
+    }
+
+    function buyItem(index) {
+      const item = SHOP_ITEMS[index];
+      if (state.cash < item.cost) return;
+      state.cash -= item.cost;
+      state.clout += item.cloutAdd;
+      state.autoPerSec += item.botAdd;
+      state.followers += item.followerBoost;
+      item.cost = Math.floor(item.cost * 1.45);
+      updateUI();
+    }
+
+    function renderShop() {
+      const shopEl = document.getElementById("shopList");
+      shopEl.innerHTML = "";
+      SHOP_ITEMS.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "shop-item";
+        div.innerHTML = `
+          <div class="shop-info">
+            <h4>${item.name}</h4>
+            <p>${item.desc}</p>
+          </div>
+          <button class="buy-btn" ${state.cash < item.cost ? "disabled" : ""} onclick="buyItem(${idx})">
+            $${formatNum(item.cost)}
+          </button>
+        `;
+        shopEl.appendChild(div);
+      });
+    }
+
+    setInterval(() => {
+      if (state.autoPerSec > 0) {
+        state.followers += state.autoPerSec;
+        state.cash += Math.floor(state.autoPerSec * 0.1);
+        updateUI();
+      }
+    }, 1000);
+
+    updateUI();
+  </script>
+</body>
+</html>
